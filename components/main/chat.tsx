@@ -1,12 +1,5 @@
 "use client";
-import React, {
-  memo,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   FetchStreamTransport,
@@ -19,6 +12,7 @@ import { ChatMessage, FormField } from "@/app/types";
 import { InputArea } from "../custom/inputarea";
 import { useForm } from "react-hook-form";
 import { Message as LCMessage } from "@langchain/core/messages";
+import { useAppContext } from "@/app/context/appcontext";
 
 const Preview = dynamic(() => import("@/components/main/preview"));
 interface AgentState {
@@ -27,9 +21,9 @@ interface AgentState {
 
 const Chat = memo(() => {
   const [preview, setPreview] = useState<boolean>(false);
-  const [threadId, setThreadId] = useState<string>("1");
   const [messages, setMessages] = useState<LCMessage[]>([]);
-  const [mountKey, setMountKey] = useState(0);
+
+  const { thread } = useAppContext();
 
   const transport = useMemo(() => {
     return new FetchStreamTransport({
@@ -47,11 +41,6 @@ const Chat = memo(() => {
         setMessages(state.values.messages);
       }
     },
-    // onCreated
-    // onThreadId(threadId) {
-    //   console.log(threadId);
-    // },
-    // thread: threadId,
   });
 
   const convPreviewStyle = preview
@@ -63,29 +52,37 @@ const Chat = memo(() => {
   const onSubmit = async (data: FormField) => {
     await stream.submit({
       messages: [{ type: "human", content: data.input }],
-      threadId: threadId,
+      threadId: thread,
     });
     reset();
   };
 
-  // const switchThread = (newThreadId: string) => {
-  //   setThreadId(newThreadId);
-  //   // stream.switchThread(newThreadId);
-  // };
+  const switchThread = useCallback(async () => {
+    if (typeof window === "undefined") return;
+    const date = new Date().toLocaleString();
+    await stream.submit({
+      messages: [{ type: "human", content: `user-rejoin-${date}` }],
+      threadId: thread,
+    });
+  }, [stream, thread]);
+
+  useEffect(() => {
+    switchThread();
+  }, [thread]);
 
   return (
-    <div className="flex w-full h-full overflow-x-hidden p-2" key={mountKey}>
-      <div className="fixed flex gap-2 p-2 border">
+    <div className="flex w-full h-full custom-scrollbar p-2">
+      {/* <div className="fixed flex gap-2 p-2 border">
         {["5", "6", "7"].map((t) => (
           <Button
             key={t}
             variant={t === threadId ? "default" : "outline"}
-            // onClick={() => switchThread(t)}
+            onClick={() => switchThread(t)}
           >
             {t}
           </Button>
         ))}
-      </div>
+      </div> */}
 
       <div className="fixed top-0 left-1/2 -translate-x-1/2 p-2 z-50">
         <Button
