@@ -1,0 +1,49 @@
+import { extractTextContent, isHumanMessage } from "@/helper/stream";
+import { memo, useEffect, useRef } from "react";
+import Markdown from "../custom/markdown";
+import { ExtendedMessage } from "@/app/types";
+import { Message, Bubble } from "../custom/message";
+interface ConversationProps {
+  messages: ExtendedMessage[];
+  status?: string;
+  isStreaming?: boolean;
+}
+export const Conversation = memo(
+  ({ messages, isStreaming }: ConversationProps) => {
+    const bottomRef = useRef<HTMLDivElement | null>(null); // ref for scroll to bottom cotnrl
+
+    useEffect(() => {
+      if (!bottomRef.current) return;
+      bottomRef.current.scrollIntoView({ behavior: "instant" });
+    }, [messages]);
+
+    return (
+      <div className="flex flex-col p-5 w-full gap-6 text-sm ">
+        {messages.map((msg, index) => {
+          const isHuman = isHumanMessage(msg); // check weather the message is human message or ai
+          const content = extractTextContent(msg.content); // extract text content from langchain object
+          // const prevMessage = messages[index - 1]?.content as string; // previous message
+
+          // const isPresent = isPresentBefore(prevMessage, code); // cehck weather the joined message showed before
+          // // if (isJoined && isPresent) return null;
+          return (
+            <div key={msg.id} className="">
+              <Message align={isHuman ? "end" : "start"}>
+                <Bubble variant={isHuman ? "human" : "ai"}>
+                  <Markdown content={content} isHuman={isHuman} />
+                </Bubble>
+              </Message>
+              {!isHuman && (
+                <div className="border rounded-2xl text-xs w-fit px-2 text-red-500 ">
+                  {msg.usage_metadata?.total_tokens}
+                </div>
+              )}
+              <div ref={bottomRef}></div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  },
+);
+Conversation.displayName = "Conversation";
