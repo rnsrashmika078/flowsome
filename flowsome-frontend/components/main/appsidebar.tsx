@@ -15,7 +15,8 @@ import { HiOutlineDocumentDuplicate } from "react-icons/hi";
 import { SiSetuptools } from "react-icons/si";
 
 import { memo } from "react";
-import Settings from "../custom/settings";
+import { Settings } from "../custom/settings";
+import Logo from "../custom/logo";
 
 const AppSidebar = memo(() => {
   const { thread, setThread } = useAppContext();
@@ -62,7 +63,8 @@ const AppSidebar = memo(() => {
       <SidebarProvider>
         <Sidebar>
           <SidebarContent className="text-xs">
-            <SidebarHeader className="mt-10 ">
+            <SidebarHeader className="">
+              <Logo />
               {items.map((i) => {
                 const Icon = i.icon;
                 return (
@@ -99,7 +101,7 @@ const AppSidebar = memo(() => {
             </SidebarFooter>
           </SidebarContent>
         </Sidebar>
-        <SidebarTrigger  />
+        <SidebarTrigger />
       </SidebarProvider>
     </div>
   );

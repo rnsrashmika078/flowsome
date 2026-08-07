@@ -1,40 +1,156 @@
-import { forwardRef, ReactNode, useState } from "react";
+import React, {
+  createContext,
+  ReactNode,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
+import { BsGear } from "react-icons/bs";
+import { IoLogOutOutline } from "react-icons/io5";
+import { IconType } from "react-icons/lib";
 
+// Selection options type for Modal settings ( UNION TYPE )
+type SelectOption = "Settings" | "Logout";
+
+// Mini modal Context type
+type MiniModal = {
+  open: boolean;
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  selectOption: SelectOption | null;
+  setSelectOption: React.Dispatch<React.SetStateAction<SelectOption | null>>;
+};
+
+// the context of the mini modal
+const MiniModalContext = createContext<MiniModal | null>(null);
+
+//mini modal provider
+const MiniModalProvider = ({ children }: { children: ReactNode }) => {
+  const [open, setOpen] = useState<boolean>(false);
+  const [selectOption, setSelectOption] = useState<SelectOption | null>(null);
+  const values = useMemo(
+    () => ({
+      open,
+      selectOption,
+      setOpen,
+      setSelectOption,
+    }),
+    [open, selectOption],
+  );
+
+  return (
+    <MiniModalContext.Provider value={values}>
+      {children}
+    </MiniModalContext.Provider>
+  );
+};
+//  use hook for use shared states within the mini modal only
+const useMiniModal = () => {
+  const context = useContext(MiniModalContext);
+
+  if (!context)
+    throw new Error("miniModalContext must use within MiniModalProvider");
+
+  return context;
+};
+// MiniModalProps
 interface MiniModalProps {
+  children?: ReactNode;
+}
+
+/**
+ * ### MiniModal
+ * * pops up in corner of the screen
+ *
+ * ```tsx
+ * <MiniModalWrapper>
+ *  <MiniModalLayout>
+ *   <MiniModal></MiniModal>
+ *  <MiniModalLayout>
+ * </MiniModalWrapper>
+ * ```
+ */
+// Mini model wrapper ... this is the main component for the mini modal
+export const MiniModalWrapper = ({ children }: MiniModalProps) => {
+  return <MiniModalProvider>{children}</MiniModalProvider>;
+};
+MiniModalWrapper.displayName = "MiniModalWrapper";
+
+// mini modal layout props
+interface MiniModalLayoutProps {
   children?: ReactNode;
   className?: string;
 }
-export const MiniModalLayout = forwardRef<HTMLDivElement, MiniModalProps>(
-  ({ children, className, ...rest }, ref) => {
-    const [open, setOpen] = useState<boolean>(false);
-    return (
-      <div
-        className={`${className} `}
-        {...rest}
-        ref={ref}
-        onClick={(e) => {
-          if (e.target !== e.currentTarget) {
-            setOpen(true);
-          }
-        }}
-      >
-        {open && children}
-      </div>
-    );
-  },
-);
+export const MiniModalLayout = ({
+  children,
+  className,
+}: MiniModalLayoutProps) => {
+  const child = React.Children.toArray(children);
+  const { open, setOpen } = useMiniModal();
+  const ref = React.useRef<HTMLDivElement>(null);
 
-MiniModalLayout.displayName = "MiniModalLayout";
+  // check weather the user click oustide or not to open and close the modal
+  React.useEffect(() => {
+    if (!open) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
 
-export const MiniModal = () => {
-  const [open, setOpen] = useState<boolean>(false);
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [open, setOpen]);
+
   return (
     <div
-      onClick={(e) => {
-        if (e.target !== e.currentTarget) {
-          setOpen(true);
-        }
+      ref={ref}
+      className={`${className} relative w-full `}
+      onClick={() => {
+        setOpen((prev) => !prev);
       }}
-    ></div>
+    >
+      {child[0]}
+      {open && child[1]}
+    </div>
+  );
+};
+
+export const MiniModal = () => {
+  const items: { name: SelectOption; icon: IconType }[] = [
+    {
+      name: "Settings",
+      icon: BsGear,
+    },
+    {
+      name: "Logout",
+      icon: IoLogOutOutline,
+    },
+  ];
+  const { setSelectOption, setOpen } = useMiniModal();
+
+  return (
+    <div className="select-none absolute -top-24 border rounded-2xl p-2 w-full h-fit bg-accent">
+      {items.map((i) => {
+        const Icon = i.icon;
+        return (
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectOption(i.name as SelectOption);
+              console.log(i.name);
+              setOpen(false);
+            }}
+            key={i.name}
+            className="flex  gap-2 items-center justify-start hover:bg-hover p-2 rounded-md"
+          >
+            <Icon size={15} />
+            {i.name}
+          </div>
+        );
+      })}
+    </div>
   );
 };
