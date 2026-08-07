@@ -1,6 +1,5 @@
-"use client";
 import React, { ReactNode } from "react";
-import  AppSidebar from "@/components/main/appsidebar";
+import AppSidebar from "@/components/main/appsidebar";
 
 const layout = ({ children }: { children: ReactNode }) => {
   return (

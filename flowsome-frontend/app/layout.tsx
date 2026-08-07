@@ -3,6 +3,7 @@ import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import Theme from "@/components/custom/theme";
 import { AppContextProvider } from "./context/appcontext";
+import ReduxProvider from "./providers/reduxProvider";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -23,10 +24,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${dmSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background">
-        <AppContextProvider>
-          {children}
-          <Theme />
-        </AppContextProvider>
+        <ReduxProvider>
+          <AppContextProvider>
+            {children}
+            <Theme />
+          </AppContextProvider>
+        </ReduxProvider>
       </body>
     </html>
   );

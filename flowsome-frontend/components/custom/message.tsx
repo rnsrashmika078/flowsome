@@ -33,7 +33,7 @@ interface BubbleProps {
 
 export const Bubble = ({ children, variant = "human" }: BubbleProps) => {
   const variants = {
-    human: "bg-muted p-2 rounded-xl",
+    human: "bg-primary text-background p-2 rounded-xl",
     ai: "bg-transparent",
   };
 

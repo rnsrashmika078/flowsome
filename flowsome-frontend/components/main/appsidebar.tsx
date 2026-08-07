@@ -2,23 +2,82 @@
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarHeader,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useAppContext } from "@/app/context/appcontext";
+import { IoCreateOutline } from "react-icons/io5";
+import { PiImagesSquareLight } from "react-icons/pi";
+import { HiOutlineDocumentDuplicate } from "react-icons/hi";
+import { SiSetuptools } from "react-icons/si";
 
-const AppSidebar = () => {
+import { memo } from "react";
+import Settings from "../custom/settings";
+
+const AppSidebar = memo(() => {
   const { thread, setThread } = useAppContext();
-  const threads = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+  const items = [
+    {
+      name: "New chat",
+      icon: IoCreateOutline,
+    },
+    {
+      name: "Images",
+      icon: PiImagesSquareLight,
+    },
+    {
+      name: "Documents",
+      icon: HiOutlineDocumentDuplicate,
+    },
+    {
+      name: "MCP",
+      icon: SiSetuptools,
+    },
+  ];
+  const threads = [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+  ];
   return (
-    <div className="fixed top-0 left-0 z-100">
+    <div className="fixed top-0 left-0 z-100 text-xs">
       <SidebarProvider>
         <Sidebar>
-          <SidebarContent className="">
-            <SidebarHeader className="px-5 py-5">Threads</SidebarHeader>
-            <SidebarGroup>
+          <SidebarContent className="text-xs">
+            <SidebarHeader className="mt-10 ">
+              {items.map((i) => {
+                const Icon = i.icon;
+                return (
+                  <div
+                    key={i.name}
+                    className="flex  gap-2 items-center justify-start hover:bg-hover p-2 rounded-md"
+                  >
+                    <Icon size={15} />
+                    {i.name}
+                  </div>
+                );
+              })}
+            </SidebarHeader>
+            <SidebarHeader className="px-5 font-bold ">Threads</SidebarHeader>
+            <SidebarGroup className="max-h-[calc(100%-10rem)] scrollbar">
               {threads.map((t) => (
                 <div
                   onClick={() => {
@@ -26,7 +85,7 @@ const AppSidebar = () => {
                     window.location.hash = t;
                     setThread(t);
                   }}
-                  className={`  flex-col px-4 mt-1 cursor-pointer transition-all py-2 hover:bg-background select-none rounded-2xl ${
+                  className={`  flex-col px-4 mt-1 cursor-pointer transition-all py-2 hover:bg-hover select-none rounded-2xl ${
                     thread === t ? "bg-background" : ""
                   } w-full`}
                   key={t}
@@ -35,13 +94,17 @@ const AppSidebar = () => {
                 </div>
               ))}
             </SidebarGroup>
-            <SidebarGroup />
+            <SidebarFooter>
+              <Settings />
+            </SidebarFooter>
           </SidebarContent>
         </Sidebar>
-        <SidebarTrigger />
+        <SidebarTrigger  />
       </SidebarProvider>
     </div>
   );
-};
+});
+
+AppSidebar.displayName = "AppSidebar";
 
 export default AppSidebar;

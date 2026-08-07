@@ -76,6 +76,8 @@ const Chat = memo(() => {
       return;
     }
 
+    // TODO
+    // this function should move to helper.ts
     async function loadThreadHistory() {
       try {
         const response = await fetch(
@@ -93,17 +95,11 @@ const Chat = memo(() => {
         setError("Failed to load thread history");
       }
     }
-
     loadThreadHistory();
   }, [thread]);
 
-  useEffect(() => {
-    console.log("CLIENT", stream.client);
-  }, [stream.client, thread]);
-
-  console.log("STREAMING MESSAGES", stream.messages);
   return (
-    <div className="flex w-full h-full custom-scrollbar p-2">
+    <div className="flex w-full h-full scrollbar p-2">
       <div className="fixed top-0 left-1/2 -translate-x-1/2 p-2 z-50">
         <span className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></span>
         <Button
@@ -133,7 +129,10 @@ const Chat = memo(() => {
               : (messages as ExtendedMessage[])
           }
         />
-        <form onSubmit={handleSubmit(onSubmit)} className="sticky  bottom-0 px-5">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="sticky  bottom-0 px-5"
+        >
           <DisplayError error={error} />
           <InputArea register={register} />
         </form>
