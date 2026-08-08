@@ -2,8 +2,9 @@ import { UseFormRegister } from "react-hook-form";
 import { Message as LCMessage } from "@langchain/core/messages";
 
 export type ChatMessage = {
-  content: string;
-  type: string;
+  content?: string;
+  type?: string;
+  url?: string;
 };
 export type FormField = {
   input: string;
@@ -46,7 +47,7 @@ type TMessage = {
 };
 
 export type User = {
-  id?: string;
+  id?: number;
   name: string;
   email: string;
   accountType: string;

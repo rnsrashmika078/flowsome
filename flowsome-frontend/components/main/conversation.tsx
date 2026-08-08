@@ -1,8 +1,13 @@
-import { extractTextContent, isHumanMessage } from "@/helper/stream";
+import {
+  extractTextContent,
+  extractURLContent,
+  isHumanMessage,
+} from "@/helper/stream";
 import { memo, useEffect, useRef } from "react";
 import Markdown from "../custom/markdown";
 import { ExtendedMessage } from "@/app/types";
 import { Message, Bubble } from "../custom/message";
+import Image from "next/image";
 interface ConversationProps {
   messages: ExtendedMessage[] | null;
   status?: string;
@@ -23,6 +28,7 @@ export const Conversation = memo(
         {messages.map((msg, index) => {
           const isHuman = isHumanMessage(msg); // check weather the message is human message or ai
           const content = extractTextContent(msg.content); // extract text content from langchain object
+          const url = extractURLContent(msg.content); // extract text content from langchain object
           // const prevMessage = messages[index - 1]?.content as string; // previous message
 
           // const isPresent = isPresentBefore(prevMessage, code); // cehck weather the joined message showed before
@@ -32,6 +38,17 @@ export const Conversation = memo(
               <Message align={isHuman ? "end" : "start"}>
                 <Bubble variant={isHuman ? "human" : "ai"}>
                   <Markdown content={content} isHuman={isHuman} />
+                  <div className="mt-2">
+                    {url && isHuman && (
+                      <img
+                        src={url ?? ""}
+                        width={50}
+                        height={50}
+                        alt="attached_image"
+                        className="w-32 h-32 rounded-xl"
+                      />
+                    )}
+                  </div>
                 </Bubble>
               </Message>
               {!isHuman && (

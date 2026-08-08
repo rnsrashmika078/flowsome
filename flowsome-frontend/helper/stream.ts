@@ -41,7 +41,33 @@ export function extractTextContent(content: unknown): string {
         if (item && typeof item === "object" && "text" in item) {
           return String(item.text);
         }
-        return "";
+        // if (item && typeof item === "object" && "image_url" in item) {
+        //   return String(item.image_url.url);
+        // }
+      })
+      .join("");
+  }
+
+  if (content && typeof content === "object" && "text" in content) {
+    return String(content.text);
+  }
+
+  return String(content || "");
+}
+export function extractURLContent(content: unknown): string {
+  if (typeof content === "string") {
+    return content;
+  }
+
+  if (Array.isArray(content)) {
+    return content
+      .map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+        if (item && typeof item === "object" && "image_url" in item) {
+          return String(item.image_url.url);
+        }
       })
       .join("");
   }

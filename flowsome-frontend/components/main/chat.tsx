@@ -8,9 +8,8 @@ import {
 import { Button } from "../ui/button";
 import { Conversation } from "./conversation";
 import { MdSwitchRight } from "react-icons/md";
-import { ChatMessage, ExtendedMessage, FormField } from "@/app/types";
+import { ExtendedMessage, FormField } from "@/app/types";
 import { InputArea } from "../custom/inputarea";
-import { useForm } from "react-hook-form";
 import { Message as LCMessage } from "@langchain/core/messages";
 import { useAppContext } from "@/app/context/appcontext";
 import DisplayError from "../ui/error";
@@ -18,15 +17,15 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const Preview = dynamic(() => import("@/components/main/preview"));
 
-interface AgentState {
-  messages: ChatMessage[];
-}
+// interface AgentState {
+//   messages: ChatMessage[];
+// }
 
 const Chat = memo(() => {
   const [preview, setPreview] = useState<boolean>(false);
   const [messages, setMessages] = useState<LCMessage[]>([]);
-  const { register, handleSubmit, reset } = useForm<FormField>();
   const [error, setError] = useState<string | null>(null);
+  const [file, setFile] = useState<string | null>(null);
   const { thread } = useAppContext();
 
   const transport = useMemo(() => {
@@ -35,33 +34,33 @@ const Chat = memo(() => {
     });
   }, []);
 
-  const stream = useStream<AgentState>({
+  const stream = useStream({
     transport,
     onMetadataEvent(data) {
       console.log(data);
     },
     threadId: thread,
     onError: (err: unknown) => setError(err as string),
-    assistantId: "agent_01",
-    // @ts-expect-error: messages type mismatch ( ts error )
-    initialValues: { messages: messages as ExtendedMessage[] },
+    // initialValues: { messages: messages as ExtendedMessage[] },
   });
 
   const onSubmit = useCallback(
     async (data: FormField) => {
       try {
         await stream.submit({
-          messages: [{ type: "human", content: data.input }],
+          messages: [
+            { type: "human", content: data.input },
+            file ? { type: "image", url: file } : {},
+          ],
           threadId: thread,
         });
-        reset();
       } catch (err) {
         const errorMessage =
           err instanceof Error ? err.message : "failed to send a message";
         setError(errorMessage);
       }
     },
-    [reset, stream, thread],
+    [file, stream, thread],
   );
 
   useEffect(() => {
@@ -108,6 +107,7 @@ const Chat = memo(() => {
       ? "justify-between"
       : "justify-center";
 
+  console.log("AL MESSAGES ", allMessages);
   return (
     <div className="flex w-full h-full scrollbar p-2">
       <div className="fixed top-0 left-1/2 -translate-x-1/2 p-2 z-50">
@@ -123,8 +123,6 @@ const Chat = memo(() => {
           />
         </Button>
       </div>
-      {allMessages.length > 0 ? "YES" : "NO"}
-
       {preview && (
         <div className="flex-1 md:flex-2">
           <Preview />
@@ -132,26 +130,11 @@ const Chat = memo(() => {
       )}
       <AnimatePresence>
         <motion.div
-          // initial={{
-          //   display: "flex",
-          //   justifyContent: "space-center",
-          // }}
-          // animate={{
-          //   display: "flex",
-          //   justifyContent:
-          //     allMessages.length > 0 ? "space-between" : "space-center",
-          // }}
-          // transition={{ duration: 2 }}
           className={`${convPreviewStyle} flex relative h-full flex-col ${flexing} `}
         >
           <Conversation isStreaming={stream.isLoading} messages={allMessages} />
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="sticky  bottom-0 px-5"
-          >
-            <DisplayError error={error} />
-            <InputArea register={register} />
-          </form>
+          <DisplayError error={error} />
+          <InputArea onSubmit={onSubmit} setFile={setFile} file={file} />
         </motion.div>
       </AnimatePresence>
     </div>
