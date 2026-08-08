@@ -4,7 +4,7 @@ import Markdown from "../custom/markdown";
 import { ExtendedMessage } from "@/app/types";
 import { Message, Bubble } from "../custom/message";
 interface ConversationProps {
-  messages: ExtendedMessage[];
+  messages: ExtendedMessage[] | null;
   status?: string;
   isStreaming?: boolean;
 }
@@ -17,6 +17,7 @@ export const Conversation = memo(
       bottomRef.current.scrollIntoView({ behavior: "instant" });
     }, [messages]);
 
+    if (!messages) return null;
     return (
       <div className="flex flex-col p-5 w-full gap-6 text-sm ">
         {messages.map((msg, index) => {

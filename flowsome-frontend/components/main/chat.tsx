@@ -1,5 +1,5 @@
 "use client";
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   FetchStreamTransport,
@@ -13,8 +13,9 @@ import { InputArea } from "../custom/inputarea";
 import { useForm } from "react-hook-form";
 import { Message as LCMessage } from "@langchain/core/messages";
 import { useAppContext } from "@/app/context/appcontext";
-import { code } from "@/data";
 import DisplayError from "../ui/error";
+import { motion, AnimatePresence } from "framer-motion";
+
 const Preview = dynamic(() => import("@/components/main/preview"));
 
 interface AgentState {
@@ -46,29 +47,22 @@ const Chat = memo(() => {
     initialValues: { messages: messages as ExtendedMessage[] },
   });
 
-  // tailwind dynamic styles
-  const convPreviewStyle = preview
-    ? "flex-1 hidden md:block w-1/2 m-auto"
-    : "w-full md:w-1/2 m-auto";
-
-  const flexing =
-    messages.length > 0 && !messages.at(-1)?.content.toString().startsWith(code)
-      ? "justify-between"
-      : "justify-center";
-
-  const onSubmit = async (data: FormField) => {
-    try {
-      await stream.submit({
-        messages: [{ type: "human", content: data.input }],
-        threadId: thread,
-      });
-      reset();
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "failed to send a message";
-      setError(errorMessage);
-    }
-  };
+  const onSubmit = useCallback(
+    async (data: FormField) => {
+      try {
+        await stream.submit({
+          messages: [{ type: "human", content: data.input }],
+          threadId: thread,
+        });
+        reset();
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : "failed to send a message";
+        setError(errorMessage);
+      }
+    },
+    [reset, stream, thread],
+  );
 
   useEffect(() => {
     if (!thread) {
@@ -98,6 +92,22 @@ const Chat = memo(() => {
     loadThreadHistory();
   }, [thread]);
 
+  const allMessages = useMemo(() => {
+    return (
+      stream.messages.length > 0 ? stream.messages : messages
+    ) as ExtendedMessage[];
+  }, [messages, stream.messages]);
+
+  // tailwind dynamic styles
+  const convPreviewStyle = preview
+    ? "flex-1 hidden md:block w-1/2 m-auto"
+    : "w-full md:w-1/2 m-auto";
+
+  const flexing =
+    allMessages && allMessages.length > 0
+      ? "justify-between"
+      : "justify-center";
+
   return (
     <div className="flex w-full h-full scrollbar p-2">
       <div className="fixed top-0 left-1/2 -translate-x-1/2 p-2 z-50">
@@ -113,30 +123,37 @@ const Chat = memo(() => {
           />
         </Button>
       </div>
+      {allMessages.length > 0 ? "YES" : "NO"}
+
       {preview && (
         <div className="flex-1 md:flex-2">
           <Preview />
         </div>
       )}
-      <div
-        className={`${convPreviewStyle} flex relative h-full flex-col  ${flexing}`}
-      >
-        <Conversation
-          isStreaming={stream.isLoading}
-          messages={
-            stream.messages.length > 0
-              ? (stream.messages as ExtendedMessage[])
-              : (messages as ExtendedMessage[])
-          }
-        />
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="sticky  bottom-0 px-5"
+      <AnimatePresence>
+        <motion.div
+          // initial={{
+          //   display: "flex",
+          //   justifyContent: "space-center",
+          // }}
+          // animate={{
+          //   display: "flex",
+          //   justifyContent:
+          //     allMessages.length > 0 ? "space-between" : "space-center",
+          // }}
+          // transition={{ duration: 2 }}
+          className={`${convPreviewStyle} flex relative h-full flex-col ${flexing} `}
         >
-          <DisplayError error={error} />
-          <InputArea register={register} />
-        </form>
-      </div>
+          <Conversation isStreaming={stream.isLoading} messages={allMessages} />
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="sticky  bottom-0 px-5"
+          >
+            <DisplayError error={error} />
+            <InputArea register={register} />
+          </form>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 });
