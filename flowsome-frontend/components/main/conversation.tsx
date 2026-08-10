@@ -36,20 +36,22 @@ export const Conversation = memo(
           return (
             <div key={msg.id} className="">
               <Message align={isHuman ? "end" : "start"}>
-                <Bubble variant={isHuman ? "human" : "ai"}>
-                  <Markdown content={content} isHuman={isHuman} />
-                  <div className="mt-2">
+                <div className="">
+                  <div className="mt-2 mb-2">
                     {url && isHuman && (
                       <img
                         src={url ?? ""}
                         width={50}
                         height={50}
                         alt="attached_image"
-                        className="w-32 h-32 rounded-xl"
+                        className="w-32 h-32 min-w-full rounded-xl"
                       />
                     )}
                   </div>
-                </Bubble>
+                  <Bubble variant={isHuman ? "human" : "ai"}>
+                    <Markdown content={content} isHuman={isHuman} />
+                  </Bubble>
+                </div>
               </Message>
               {!isHuman && (
                 <div className="border rounded-2xl text-xs w-fit px-2 text-red-500 ">

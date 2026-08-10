@@ -25,5 +25,6 @@ export const uploadImage = async (
   }
 
   const data = await response.json();
-  return data.secure_url;
+  console.log("Upload Image Data", data);
+  return { secure_url: data.secure_url, format: data.format };
 };

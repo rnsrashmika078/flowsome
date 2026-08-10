@@ -1,5 +1,5 @@
 "use client";
-import { FormField } from "@/app/types";
+import { File, FormField } from "@/app/types";
 import { Field, FieldGroup } from "@/components/ui/field";
 import {
   InputGroup,
@@ -11,15 +11,15 @@ import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { IoMdSend } from "react-icons/io";
 import { IoIosAttach } from "react-icons/io";
-import Image from "next/image";
-import { uploadImage } from "@/helper/api";
 import { useSelector } from "react-redux";
 import { StoreState } from "@/app/redux/store";
 import ImageSkeleton from "./skeleton";
+import { uploadImage } from "@/helper/uploadImage";
+import Preview from "./preview";
 interface InputAreaProps {
   onSubmit: (data: FormField) => void;
-  file: string | null;
-  setFile: React.Dispatch<React.SetStateAction<string | null>>;
+  file: File | null;
+  setFile: React.Dispatch<React.SetStateAction<File | null>>;
 }
 export const InputArea = ({ file, onSubmit, setFile }: InputAreaProps) => {
   const user = useSelector((store: StoreState) => store.auth.user);
@@ -48,9 +48,9 @@ export const InputArea = ({ file, onSubmit, setFile }: InputAreaProps) => {
       const rawFile = e.target.files?.[0];
       if (!rawFile) return;
       setLoading(true);
-      const url = await uploadImage(rawFile, user?.id);
+      const imageData = await uploadImage(rawFile, user?.id);
       setLoading(false);
-      setFile(url);
+      setFile({ url: imageData?.secure_url, format: imageData?.format });
     },
     [user?.id],
   );
@@ -100,19 +100,7 @@ export const InputArea = ({ file, onSubmit, setFile }: InputAreaProps) => {
               </InputGroupButton>
             </InputGroupAddon>
             <InputGroupAddon align="block-start">
-              {loading ? (
-                <ImageSkeleton />
-              ) : (
-                file && (
-                  <Image
-                    src={file}
-                    width={96}
-                    height={96}
-                    className="w-24 h-24 rounded-xl"
-                    alt="attach_image"
-                  />
-                )
-              )}
+              {loading ? <ImageSkeleton /> : <Preview file={file} />}
             </InputGroupAddon>
           </InputGroup>
         </Field>

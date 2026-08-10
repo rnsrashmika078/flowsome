@@ -9,6 +9,10 @@ export type ChatMessage = {
 export type FormField = {
   input: string;
 };
+export type File = {
+  url: string;
+  format: "image" | "file";
+};
 
 export type RegisterType = UseFormRegister<FormField>;
 export interface ExtendedMessage extends LCMessage, TMessage {}

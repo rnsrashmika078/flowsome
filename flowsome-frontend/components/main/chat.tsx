@@ -8,7 +8,7 @@ import {
 import { Button } from "../ui/button";
 import { Conversation } from "./conversation";
 import { MdSwitchRight } from "react-icons/md";
-import { ExtendedMessage, FormField } from "@/app/types";
+import { ExtendedMessage, FormField, File } from "@/app/types";
 import { InputArea } from "../custom/inputarea";
 import { Message as LCMessage } from "@langchain/core/messages";
 import { useAppContext } from "@/app/context/appcontext";
@@ -25,7 +25,7 @@ const Chat = memo(() => {
   const [preview, setPreview] = useState<boolean>(false);
   const [messages, setMessages] = useState<LCMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [file, setFile] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const { thread } = useAppContext();
 
   const transport = useMemo(() => {
@@ -54,6 +54,7 @@ const Chat = memo(() => {
           ],
           threadId: thread,
         });
+        if (file) setFile(null);
       } catch (err) {
         const errorMessage =
           err instanceof Error ? err.message : "failed to send a message";
