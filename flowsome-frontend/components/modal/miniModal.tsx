@@ -1,6 +1,8 @@
 import React, {
   createContext,
+  HTMLAttributes,
   ReactNode,
+  useCallback,
   useContext,
   useMemo,
   useState,
@@ -114,11 +116,15 @@ export const MiniModalLayout = ({
     >
       {child[0]}
       {open && child[1]}
+      {child[2]}
     </div>
   );
 };
 
-export const MiniModal = () => {
+interface MiniModalMainProps {
+  setSelection: (select: string | null) => void;
+}
+export const MiniModal = ({ setSelection }: MiniModalMainProps) => {
   const items: { name: SelectOption; icon: IconType }[] = [
     {
       name: "Settings",
@@ -130,7 +136,11 @@ export const MiniModal = () => {
     },
   ];
   const { setSelectOption, setOpen } = useMiniModal();
-
+  const handleSelect = (option: SelectOption) => {
+    setSelectOption(option);
+    setSelection(option);
+    setOpen(false);
+  };
   return (
     <div className="select-none absolute -top-24 border rounded-2xl p-2 w-full h-fit bg-accent">
       {items.map((i) => {
@@ -139,9 +149,10 @@ export const MiniModal = () => {
           <div
             onClick={(e) => {
               e.stopPropagation();
-              setSelectOption(i.name as SelectOption);
-              console.log(i.name);
+              handleSelect(i.name as SelectOption);
+
               setOpen(false);
+              setSelection(i.name);
             }}
             key={i.name}
             className="flex  gap-2 items-center justify-start hover:bg-hover p-2 rounded-md"

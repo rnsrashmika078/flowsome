@@ -2,10 +2,10 @@ import React from "react";
 import ReactMarkDown from "react-markdown";
 const Markdown = ({
   content,
-  isHuman,
+  isHuman = true,
 }: {
   content: string;
-  isHuman: boolean;
+  isHuman?: boolean;
 }) => {
   return (
     <ReactMarkDown
@@ -66,9 +66,7 @@ const Markdown = ({
 
         pre: ({ children }) => (
           <div className=" max-w-full border mt-2 mb-2 overflow-auto scrollbar-thumb-accent scroll- max-h-72 p-5 rounded-2xl">
-          <pre className="">
-            {children}
-          </pre>
+            <pre className="">{children}</pre>
           </div>
         ),
       }}

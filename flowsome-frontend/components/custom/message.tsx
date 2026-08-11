@@ -3,10 +3,15 @@ interface MessageProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   className?: string;
   align?: "start" | "end";
+  visibility?: boolean;
 }
 export const Message = memo(
   forwardRef<HTMLDivElement, MessageProps>(
-    ({ className, align = "start", children, ...rest }, ref) => {
+    (
+      { visibility = true, className, align = "start", children, ...rest },
+      ref,
+    ) => {
+      if (!visibility) return;
       const alignment = {
         start: "items-start justify-start",
         end: "items-end justify-end",
@@ -38,9 +43,7 @@ export const Bubble = ({ children, variant = "human" }: BubbleProps) => {
   };
 
   return (
-    <div
-      className={`${variant === "ai" ? "w-full" : ""} ${variants[variant]}`}
-    >
+    <div className={`${variant === "ai" ? "w-full" : ""} ${variants[variant]}`}>
       {children}
     </div>
   );

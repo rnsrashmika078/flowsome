@@ -13,10 +13,10 @@ import { IoCreateOutline } from "react-icons/io5";
 import { PiImagesSquareLight } from "react-icons/pi";
 import { HiOutlineDocumentDuplicate } from "react-icons/hi";
 import { SiSetuptools } from "react-icons/si";
-
 import { memo } from "react";
-import { Settings } from "../custom/settings";
 import Logo from "../custom/logo";
+import { User } from "../custom/user";
+import { SettingsContextProvider } from "@/app/providers/settingsProvider";
 
 const AppSidebar = memo(() => {
   const { thread, setThread } = useAppContext();
@@ -97,7 +97,9 @@ const AppSidebar = memo(() => {
               ))}
             </SidebarGroup>
             <SidebarFooter>
-              <Settings />
+              <SettingsContextProvider>
+                <User />
+              </SettingsContextProvider>
             </SidebarFooter>
           </SidebarContent>
         </Sidebar>

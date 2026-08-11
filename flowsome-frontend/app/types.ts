@@ -14,16 +14,23 @@ export type File = {
   format: "image" | "file";
 };
 
+export type ResponseMeta = {
+  model_provider: string;
+  model_name: string;
+};
+export type SelectOption = "Settings" | "Logout"; // tab
+
 export type RegisterType = UseFormRegister<FormField>;
 export interface ExtendedMessage extends LCMessage, TMessage {}
 type TMessage = {
-  additional_kwargs: {
+  additional_kwargs?: {
     reasoning_content: string;
   };
-  progress: { message: string };
-  tool_call_id: string;
-  invalid_tool_calls: [];
-  tool_call_chunks: [
+
+  progress?: { message: string };
+  tool_call_id?: string;
+  invalid_tool_calls?: [];
+  tool_call_chunks?: [
     {
       args: string;
       id: string;
@@ -32,7 +39,7 @@ type TMessage = {
       type: string;
     },
   ];
-  tool_calls: [
+  tool_calls?: [
     {
       args: object;
       id: string;
@@ -40,14 +47,14 @@ type TMessage = {
       type: string;
     },
   ];
-  usage_metadata: {
+  usage_metadata?: {
     input_token_details: object;
     input_tokens: number;
     output_token_details: object;
     output_tokens: number;
     total_tokens: number;
   };
-  status: string;
+  status?: string;
 };
 
 export type User = {
@@ -57,3 +64,5 @@ export type User = {
   accountType: string;
   displayPicture?: string;
 };
+
+export type Status = "loading" | "streaming" | "finished" | "idle";

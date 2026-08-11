@@ -1,5 +1,5 @@
 "use client";
-import { File, FormField } from "@/app/types";
+import { File, FormField, Status } from "@/app/types";
 import { Field, FieldGroup } from "@/components/ui/field";
 import {
   InputGroup,
@@ -15,13 +15,26 @@ import { useSelector } from "react-redux";
 import { StoreState } from "@/app/redux/store";
 import ImageSkeleton from "./skeleton";
 import { uploadImage } from "@/helper/uploadImage";
-import Preview from "./preview";
+import { MdStop } from "react-icons/md";
+
+import Loader from "./loader";
+import Preview from "./imagePreview";
 interface InputAreaProps {
   onSubmit: (data: FormField) => void;
   file: File | null;
+  status: Status;
   setFile: React.Dispatch<React.SetStateAction<File | null>>;
+
+  // stream function
+  stop: () => void;
 }
-export const InputArea = ({ file, onSubmit, setFile }: InputAreaProps) => {
+export const InputArea = ({
+  file,
+  onSubmit,
+  status,
+  setFile,
+  stop,
+}: InputAreaProps) => {
   const user = useSelector((store: StoreState) => store.auth.user);
   const [loading, setLoading] = useState<boolean>(false);
   const {
@@ -29,7 +42,8 @@ export const InputArea = ({ file, onSubmit, setFile }: InputAreaProps) => {
     handleSubmit,
     reset,
     control,
-    formState: { isSubmitted },
+
+    formState: { isSubmitting, isSubmitted },
   } = useForm<FormField>();
 
   const input = useWatch({
@@ -56,13 +70,14 @@ export const InputArea = ({ file, onSubmit, setFile }: InputAreaProps) => {
   );
 
   useEffect(() => {
-    if (!isSubmitted) return;
+    if (!isSubmitting) return;
     reset();
-  }, [isSubmitted, reset]);
+  }, [isSubmitting, reset]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="sticky  bottom-0 px-5">
       <FieldGroup className="w-full">
+        <Loader loading={status === "loading"} />
         <Field className="bg-input rounded-md">
           <InputGroup className="border border-border">
             <InputGroupTextarea
@@ -73,6 +88,7 @@ export const InputArea = ({ file, onSubmit, setFile }: InputAreaProps) => {
               placeholder="Write a comment..."
             />
             <InputGroupAddon align="block-end">
+              {/* Attachment */}
               <InputGroupButton
                 variant="default"
                 size="sm"
@@ -89,14 +105,15 @@ export const InputArea = ({ file, onSubmit, setFile }: InputAreaProps) => {
                 className="hidden"
                 ref={inputRef}
               />
+              {/* Send */}
               <InputGroupButton
                 disabled={!input}
                 variant="default"
                 size="sm"
                 className="ml-auto"
-                type="submit"
+                type={"submit"}
               >
-                <IoMdSend />
+                {status !== "streaming" ? <MdStop /> : <IoMdSend />}
               </InputGroupButton>
             </InputGroupAddon>
             <InputGroupAddon align="block-start">

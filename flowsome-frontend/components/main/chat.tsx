@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -8,21 +9,20 @@ import {
 import { Button } from "../ui/button";
 import { Conversation } from "./conversation";
 import { MdSwitchRight } from "react-icons/md";
-import { ExtendedMessage, FormField, File } from "@/app/types";
+import { ExtendedMessage, FormField, File, Status } from "@/app/types";
 import { InputArea } from "../custom/inputarea";
 import { Message as LCMessage } from "@langchain/core/messages";
 import { useAppContext } from "@/app/context/appcontext";
-import DisplayError from "../ui/error";
 import { motion, AnimatePresence } from "framer-motion";
+import { deleteChats } from "@/helper/api";
+import ErrorCard from "../cards/errorcard";
+import Settings from "./settings";
 
 const Preview = dynamic(() => import("@/components/main/preview"));
 
-// interface AgentState {
-//   messages: ChatMessage[];
-// }
-
-const Chat = memo(() => {
+const ChatEdit = memo(() => {
   const [preview, setPreview] = useState<boolean>(false);
+  const [status, setStatus] = useState<Status>("idle");
   const [messages, setMessages] = useState<LCMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -39,18 +39,29 @@ const Chat = memo(() => {
     onMetadataEvent(data) {
       console.log(data);
     },
+    onFinish: () => {
+      setStatus("finished");
+    },
     threadId: thread,
     onError: (err: unknown) => setError(err as string),
-    // initialValues: { messages: messages as ExtendedMessage[] },
+    // initialValues: { messages: messages as LCMessage[] },
   });
 
   const onSubmit = useCallback(
     async (data: FormField) => {
       try {
+        setStatus("loading");
         await stream.submit({
           messages: [
             { type: "human", content: data.input },
-            file ? { type: "image", url: file } : {},
+            ...(file
+              ? [
+                  {
+                    type: "image",
+                    content: file?.url ?? "",
+                  },
+                ]
+              : []),
           ],
           threadId: thread,
         });
@@ -67,6 +78,7 @@ const Chat = memo(() => {
   useEffect(() => {
     if (!thread) {
       setMessages([]);
+      setError(null);
       return;
     }
 
@@ -77,11 +89,9 @@ const Chat = memo(() => {
         const response = await fetch(
           `http://localhost:8000/api/threads/${thread}`,
         );
-        console.log(response);
         if (response.ok) {
           const state = await response.json();
           if (state?.values) {
-            console.log("messages", state.values);
             setMessages(state.values);
           }
         }
@@ -92,11 +102,46 @@ const Chat = memo(() => {
     loadThreadHistory();
   }, [thread]);
 
+  // const [text, setText] = useState("");
+  // const pendingTextRef = useRef("");
+  // const rafIdRef = useRef<number | null>(null);
+
+  // Consume stream and batch updates using requestAnimationFrame
+  // useEffect(() => {
+  //   const handleStream = async () => {
+  //     for await (const chunk of stream.messages) {
+  //       pendingTextRef.current += chunk;
+
+  //       if (rafIdRef.current === null) {
+  //         rafIdRef.current = requestAnimationFrame(() => {
+  //           setText(pendingTextRef.current);
+  //           rafIdRef.current = null;
+  //         });
+  //       }
+  //     }
+  //   };
+
+  //   handleStream();
+
+  //   return () => {
+  //     if (rafIdRef.current !== null) {
+  //       cancelAnimationFrame(rafIdRef.current);
+  //     }
+  //   };
+  // }, [stream]);
+
+  // console.log("TEXT", JSON.stringify(text));
+
   const allMessages = useMemo(() => {
-    return (
-      stream.messages.length > 0 ? stream.messages : messages
-    ) as ExtendedMessage[];
+    const existingIds = new Set(messages.map((msg) => msg.id)); // get all exisiting ids
+
+    const newStreamMessages = stream.messages.filter(
+      (m) => !existingIds.has(m.id),
+    );
+    return [...messages, ...newStreamMessages] as ExtendedMessage[];
   }, [messages, stream.messages]);
+
+  console.log("messages", allMessages);
 
   // tailwind dynamic styles
   const convPreviewStyle = preview
@@ -108,9 +153,16 @@ const Chat = memo(() => {
       ? "justify-between"
       : "justify-center";
 
-  console.log("AL MESSAGES ", allMessages);
   return (
     <div className="flex w-full h-full scrollbar p-2">
+      <Button
+        className="fixed right-0"
+        onClick={async () => {
+          await deleteChats();
+        }}
+      >
+        DELETE
+      </Button>
       <div className="fixed top-0 left-1/2 -translate-x-1/2 p-2 z-50">
         <span className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></span>
         <Button
@@ -133,14 +185,25 @@ const Chat = memo(() => {
         <motion.div
           className={`${convPreviewStyle} flex relative h-full flex-col ${flexing} `}
         >
-          <Conversation isStreaming={stream.isLoading} messages={allMessages} />
-          <DisplayError error={error} />
-          <InputArea onSubmit={onSubmit} setFile={setFile} file={file} />
+          <Conversation
+            isStreaming={stream.isLoading}
+            messages={allMessages}
+            status={status}
+          />
+          {/* <DisplayError error={error} /> */}
+          <ErrorCard error={error!} />
+          <InputArea
+            onSubmit={onSubmit}
+            setFile={setFile}
+            file={file}
+            stop={stream.stop}
+            status={status}
+          />
         </motion.div>
       </AnimatePresence>
     </div>
   );
 });
-Chat.displayName = "Chat";
+ChatEdit.displayName = "ChatEdit";
 
-export default Chat;
+export default ChatEdit;

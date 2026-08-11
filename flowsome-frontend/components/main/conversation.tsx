@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   extractTextContent,
   extractURLContent,
@@ -5,16 +6,16 @@ import {
 } from "@/helper/stream";
 import { memo, useEffect, useRef } from "react";
 import Markdown from "../custom/markdown";
-import { ExtendedMessage } from "@/app/types";
+import { ExtendedMessage, ResponseMeta, Status } from "@/app/types";
 import { Message, Bubble } from "../custom/message";
-import Image from "next/image";
+import Accordion from "../custom/accordian";
 interface ConversationProps {
   messages: ExtendedMessage[] | null;
-  status?: string;
+  status?: Status;
   isStreaming?: boolean;
 }
 export const Conversation = memo(
-  ({ messages, isStreaming }: ConversationProps) => {
+  ({ messages, status, isStreaming }: ConversationProps) => {
     const bottomRef = useRef<HTMLDivElement | null>(null); // ref for scroll to bottom cotnrl
 
     useEffect(() => {
@@ -35,9 +36,16 @@ export const Conversation = memo(
           // // if (isJoined && isPresent) return null;
           return (
             <div key={msg.id} className="">
+              {/* Reasoning content */}
+              <Accordion
+                status={status!}
+                reasoning_content={msg.additional_kwargs?.reasoning_content}
+              />
+              {/* render human and ai messages  */}
               <Message align={isHuman ? "end" : "start"}>
                 <div className="">
                   <div className="mt-2 mb-2">
+                    {/* will replace this with Image element */}
                     {url && isHuman && (
                       <img
                         src={url ?? ""}
@@ -53,9 +61,19 @@ export const Conversation = memo(
                   </Bubble>
                 </div>
               </Message>
-              {!isHuman && (
-                <div className="border rounded-2xl text-xs w-fit px-2 text-red-500 ">
-                  {msg.usage_metadata?.total_tokens}
+              {!isHuman && !isStreaming && (
+                <div className="flex my-2 gap-1">
+                  <div className="border rounded-2xl text-xs w-fit px-2 text-red-500 ">
+                    {msg.usage_metadata?.total_tokens}
+                  </div>
+                  <div className="border rounded-2xl text-xs w-fit px-2 text-red-500 ">
+                    {(
+                      msg?.response_metadata as ResponseMeta
+                    )?.model_provider?.toUpperCase()}
+                  </div>
+                  <div className="border rounded-2xl text-xs w-fit px-2 text-red-500 ">
+                    {(msg?.response_metadata as ResponseMeta)?.model_name}
+                  </div>
                 </div>
               )}
               <div ref={bottomRef}></div>
