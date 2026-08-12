@@ -1,4 +1,4 @@
-import Chat from "@/components/main/chat";
+import Chat from "@/features/chat/components/Chat";
 
 const page = () => {
   return <Chat />;

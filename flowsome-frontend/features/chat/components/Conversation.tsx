@@ -1,14 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+import { memo, useEffect, useRef } from "react";
 import {
+  isHumanMessage,
   extractTextContent,
   extractURLContent,
-  isHumanMessage,
-} from "@/helper/stream";
-import { memo, useEffect, useRef } from "react";
-import Markdown from "../custom/markdown";
-import { ExtendedMessage, ResponseMeta, Status } from "@/app/types";
-import { Message, Bubble } from "../custom/message";
-import Accordion from "../custom/accordian";
+} from "@/features/chat/services/stream";
+import { ExtendedMessage, ResponseMeta, Status } from "@/features/chat/types/chat.types";
+import Accordion from "@/shared/components/Accordion";
+import { Bubble, Message } from "@/shared/components/Message";
+import Markdown from "@/shared/components/Markdown";
+
 interface ConversationProps {
   messages: ExtendedMessage[] | null;
   status?: Status;

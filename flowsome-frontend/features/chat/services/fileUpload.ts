@@ -2,7 +2,7 @@ export const uploadImage = async (
   file: File | null,
   userId: number | undefined,
 ) => {
-  if (userId || !file) return;
+  if (!userId || !file) throw new Error("User id or file not defined!");
   const formData = new FormData();
 
   formData.append("file", file);

@@ -1,6 +1,5 @@
-import React, { ReactNode } from "react";
-import AppSidebar from "@/components/main/appsidebar";
-
+import AppSidebar from "@/shared/components/AppSidebar";
+import { ReactNode } from "react";
 const layout = ({ children }: { children: ReactNode }) => {
   return (
     <div className="flex w-screen h-screen items-center justify-center">

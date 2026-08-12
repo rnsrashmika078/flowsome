@@ -6,21 +6,20 @@ export type ChatMessage = {
   type?: string;
   url?: string;
 };
-export type FormField = {
-  input: string;
-};
 export type File = {
   url: string;
   format: "image" | "file";
+};
+export type FormField = {
+  input: string;
 };
 
 export type ResponseMeta = {
   model_provider: string;
   model_name: string;
 };
-export type SelectOption = "Settings" | "Logout"; // tab
-
 export type RegisterType = UseFormRegister<FormField>;
+
 export interface ExtendedMessage extends LCMessage, TMessage {}
 type TMessage = {
   additional_kwargs?: {
@@ -56,13 +55,4 @@ type TMessage = {
   };
   status?: string;
 };
-
-export type User = {
-  id?: number;
-  name: string;
-  email: string;
-  accountType: string;
-  displayPicture?: string;
-};
-
-export type Status = "loading" | "streaming" | "finished" | "idle";
+export type Status = "loading" | "streaming" | "finished" | "idle"; // message status

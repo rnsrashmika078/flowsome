@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -6,21 +5,26 @@ import {
   FetchStreamTransport,
   useStream,
 } from "@langchain/langgraph-sdk/react";
-import { Button } from "../ui/button";
-import { Conversation } from "./conversation";
+
 import { MdSwitchRight } from "react-icons/md";
-import { ExtendedMessage, FormField, File, Status } from "@/app/types";
-import { InputArea } from "../custom/inputarea";
 import { Message as LCMessage } from "@langchain/core/messages";
-import { useAppContext } from "@/app/context/appcontext";
 import { motion, AnimatePresence } from "framer-motion";
-import { deleteChats } from "@/helper/api";
-import ErrorCard from "../cards/errorcard";
-import Settings from "./settings";
+import { Button } from "@/components/ui/button";
+import { Conversation } from "./Conversation";
+import { useAppContext } from "@/shared/context/AppContext";
+import {
+  ExtendedMessage,
+  File,
+  FormField,
+  Status,
+} from "@/features/chat/types/chat.types";
+import { deleteChats } from "@/shared/lib/api";
+import ErrorCard from "@/shared/components/cards/ErrorCard";
+import { InputArea } from "@/shared/components/InputArea";
 
-const Preview = dynamic(() => import("@/components/main/preview"));
+const Preview = dynamic(() => import("@/features/preview/components/Preview"));
 
-const ChatEdit = memo(() => {
+const Chat = memo(() => {
   const [preview, setPreview] = useState<boolean>(false);
   const [status, setStatus] = useState<Status>("idle");
   const [messages, setMessages] = useState<LCMessage[]>([]);
@@ -204,6 +208,6 @@ const ChatEdit = memo(() => {
     </div>
   );
 });
-ChatEdit.displayName = "ChatEdit";
+Chat.displayName = "Chat";
 
-export default ChatEdit;
+export default Chat;

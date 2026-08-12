@@ -2,14 +2,14 @@ import { HTMLAttributes, memo, ReactNode } from "react";
 import Image from "next/image";
 import DisplayPicture from "@/public/dp.png";
 
-interface SettingsProps extends HTMLAttributes<HTMLDivElement> {
+interface UserProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   name?: string;
   additional?: string;
   displayPicture?: string;
 }
 export const UserCard = memo(
-  ({ additional, name, displayPicture }: SettingsProps) => {
+  ({ additional, name, displayPicture }: UserProps) => {
     return (
       <div className="flex gap-2 items-center">
         <Image

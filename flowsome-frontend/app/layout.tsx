@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
-import Theme from "@/components/custom/theme";
-import { AppContextProvider } from "./context/appcontext";
-import ReduxProvider from "./providers/reduxProvider";
+import Theme from "@/shared/components/Theme";
+import ReduxProvider from "@/shared/providers/ReduxProvider";
+import { AppContextProvider } from "@/shared/context/AppContext";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",

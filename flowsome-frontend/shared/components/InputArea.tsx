@@ -1,5 +1,4 @@
 "use client";
-import { File, FormField, Status } from "@/app/types";
 import { Field, FieldGroup } from "@/components/ui/field";
 import {
   InputGroup,
@@ -13,12 +12,13 @@ import { IoMdSend } from "react-icons/io";
 import { IoIosAttach } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { StoreState } from "@/app/redux/store";
-import ImageSkeleton from "./skeleton";
-import { uploadImage } from "@/helper/uploadImage";
 import { MdStop } from "react-icons/md";
+import { File, FormField, Status } from "@/features/chat/types/chat.types";
+import { uploadImage } from "@/features/chat/services/fileUpload";
+import Loader from "@/shared/components/Loader";
+import ImageSkeleton from "./Skeletons";
+import Preview from "@/shared/components/ImagePreview";
 
-import Loader from "./loader";
-import Preview from "./imagePreview";
 interface InputAreaProps {
   onSubmit: (data: FormField) => void;
   file: File | null;

@@ -1,15 +1,17 @@
-import { memo, useEffect, useState } from "react";
+import { memo } from "react";
+
+import { BsGear } from "react-icons/bs";
+import { IoLogOutOutline } from "react-icons/io5";
+import { IconType } from "react-icons/lib";
+
 import {
   SettingsModalBody,
   SettingsModalLayout,
   SettingsModalSideBar,
   SettingsModalWrapper,
-} from "../modal/settingsModal";
-import { BsGear } from "react-icons/bs";
-import { IoLogOutOutline } from "react-icons/io5";
-import { IconType } from "react-icons/lib";
-import { SelectOption } from "@/app/types";
-import { useSettingsContext } from "@/app/providers/settingsProvider";
+} from "./modals/SettingsModal";
+import { useSettingsContext } from "@/shared/context/SettingsContext";
+import { SelectOption } from "@/shared/types/shared.types";
 
 const Settings = memo(() => {
   const { selection, setSelection } = useSettingsContext();

@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import Markdown from "./markdown";
-import { Message } from "./message";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { PiSpinner } from "react-icons/pi";
-import { Status } from "@/app/types";
-
+import { Status } from "@/features/chat/types/chat.types";
+import { Message } from "@/shared/components/Message";
+import Markdown from "@/shared/components/Markdown";
 interface Accordion {
   status: Status;
   reasoning_content?: string;

@@ -1,9 +1,9 @@
-import { File } from "@/app/types";
-import { fileFormat } from "@/helper/fileformat";
 import Image from "next/image";
 import Pdf from "@/public/images/pdf.png";
 import { memo } from "react";
-const Preview = memo(({ file }: { file: File | null }) => {
+import { fileFormat } from "@/features/chat/services/fileformat";
+import { File } from "@/features/chat/types/chat.types";
+const ImagePreview = memo(({ file }: { file: File | null }) => {
   if (!file) return;
   const format = fileFormat(file);
 
@@ -28,6 +28,6 @@ const Preview = memo(({ file }: { file: File | null }) => {
     />
   );
 });
-Preview.displayName = "Preview";
+ImagePreview.displayName = "ImagePreview";
 
-export default Preview;
+export default ImagePreview;

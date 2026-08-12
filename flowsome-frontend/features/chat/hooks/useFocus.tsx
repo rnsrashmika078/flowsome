@@ -1,4 +1,4 @@
-import { useAppContext } from "@/app/context/appcontext";
+import { useAppContext } from "@/shared/context/AppContext";
 import { RefObject, useEffect } from "react";
 
 export const useFocus = (ref: RefObject<HTMLDivElement | null>) => {

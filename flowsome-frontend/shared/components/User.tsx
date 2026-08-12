@@ -1,13 +1,13 @@
 "use client";
 import { HTMLAttributes, memo, ReactNode, useRef } from "react";
+import { useSettingsContext } from "@/shared/context/SettingsContext";
 import {
   MiniModal,
   MiniModalLayout,
   MiniModalWrapper,
-} from "../modal/miniModal";
-import { UserCard } from "../cards/usercard";
-import Settings from "../main/settings";
-import { useSettingsContext } from "@/app/providers/settingsProvider";
+} from "./modals/MiniModal";
+import Settings from "./Settings";
+import { UserCard } from "@/shared/components/cards/UserCard";
 
 interface UserProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
@@ -35,10 +35,10 @@ export const User = memo(({ children, ...rest }: UserProps) => {
     >
       {children}
       <MiniModalWrapper>
-        <MiniModalLayout >
+        <MiniModalLayout>
           <UserCard />
           <MiniModal setSelection={(select) => handleSelection(select)} />
-          <Settings section={selection!} />
+          <Settings />
         </MiniModalLayout>
       </MiniModalWrapper>
     </div>

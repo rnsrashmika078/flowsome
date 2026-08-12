@@ -1,5 +1,6 @@
-import { useSettingsContext } from "@/app/providers/settingsProvider";
-import { SelectOption } from "@/app/types";
+import { useSettingsContext } from "@/shared/context/SettingsContext";
+import { SelectOption } from "@/shared/types/shared.types";
+
 import React, {
   createContext,
   ReactNode,

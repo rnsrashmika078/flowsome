@@ -1,6 +1,7 @@
-import { File } from "@/app/types";
+import { File } from "@/features/chat/types/chat.types";
 
 export type Type = "image" | "file";
+
 export function fileFormat(file: File | null): Type | null {
   if (!file) return null;
   const imageFormat = ["png", "jpg"];

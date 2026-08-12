@@ -8,15 +8,15 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { useAppContext } from "@/app/context/appcontext";
 import { IoCreateOutline } from "react-icons/io5";
 import { PiImagesSquareLight } from "react-icons/pi";
 import { HiOutlineDocumentDuplicate } from "react-icons/hi";
 import { SiSetuptools } from "react-icons/si";
 import { memo } from "react";
-import Logo from "../custom/logo";
-import { User } from "../custom/user";
-import { SettingsContextProvider } from "@/app/providers/settingsProvider";
+import { useAppContext } from "@/shared/context/AppContext";
+import Logo from "@/shared/components/Logo";
+import { User } from "@/shared/components/User";
+import { SettingsContextProvider } from "../context/SettingsContext";
 
 const AppSidebar = memo(() => {
   const { thread, setThread } = useAppContext();
